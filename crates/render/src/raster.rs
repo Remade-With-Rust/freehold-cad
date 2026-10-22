@@ -157,5 +157,5 @@ pub fn render(list: &DisplayList, view: &View, o: &RasterOptions) -> Option<Pixm
 
 /// Render and encode as PNG.
 pub fn render_png(list: &DisplayList, view: &View, o: &RasterOptions) -> Option<Vec<u8>> {
-    render(list, view, o)?.encode_png().ok()
+    crate::png::encode_pixmap(&render(list, view, o)?).ok()
 }

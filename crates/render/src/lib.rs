@@ -18,6 +18,7 @@ mod outline;
 pub mod paper;
 pub mod pen;
 mod plotstyle;
+pub mod png;
 mod point;
 pub mod raster;
 mod text;

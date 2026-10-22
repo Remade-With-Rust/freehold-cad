@@ -198,7 +198,10 @@ const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/cadcraft-ma
 const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/cadcraft-256.png");
 
 fn app_icon() -> Option<egui::IconData> {
-    eframe::icon_data::from_png_bytes(APP_ICON_PNG).map_err(|e| log::warn!("app icon: {e}")).ok()
+    cadcraft_engine::render::png::decode_rgba8(APP_ICON_PNG)
+        .map(|i| egui::IconData { rgba: i.pixels, width: i.width, height: i.height })
+        .map_err(|e| log::warn!("app icon: {e}"))
+        .ok()
 }
 
 fn version_string() -> String {

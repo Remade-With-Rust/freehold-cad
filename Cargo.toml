@@ -38,14 +38,15 @@ log = "0.4"
 rayon = "1"
 
 # rendering / formats
-tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd", "png-format"] }
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
+# PNG read and write (Remade With Rust): exports, plot previews, screenshots, the app icon.
+rusty_png = "0.3"
 lyon_tessellation = "1.0.22"
 skrifa = "0.47"
 # Text shaping (OpenType GSUB/GPOS, HarfBuzz port on read-fonts; the version egui's epaint uses)
 # and the Unicode Bidirectional Algorithm for right-to-left drawing text.
 harfrust = "0.12"
 unicode-bidi = "0.3.18"
-image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 encoding_rs = "0.8.35"
 # XML for the SVG reader (streaming parser, no entity expansion beyond the five predefined ones)
 quick-xml = "0.41"

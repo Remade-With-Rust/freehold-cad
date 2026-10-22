@@ -2391,11 +2391,11 @@ fn png_and_svg_plots_blend_transparency_when_asked() {
         }
         plotter::plot(&d, &Space::Model, &o).unwrap()
     };
-    let decode = |bytes: &[u8]| tiny_skia::Pixmap::decode_png(bytes).unwrap();
+    let decode = |bytes: &[u8]| cadcraft_render::png::decode_rgba8(bytes).unwrap();
     // The centre of the sheet is inside the solid (the drawing is fitted to the paper).
-    let centre = |pm: &tiny_skia::Pixmap| {
-        let c = pm.pixel(pm.width() / 2, pm.height() / 2 + 20).unwrap();
-        (c.red(), c.green(), c.blue())
+    let centre = |img: &cadcraft_render::png::Rgba8| {
+        let i = (((img.height / 2 + 20) * img.width + img.width / 2) * 4) as usize;
+        (img.pixels[i], img.pixels[i + 1], img.pixels[i + 2])
     };
     assert_eq!(centre(&decode(&png(None))), (255, 0, 0), "off: opaque red");
     assert_eq!(png(None), png(Some(false)));

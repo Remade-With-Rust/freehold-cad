@@ -550,9 +550,8 @@ pub fn save_screenshot(image: &egui::ColorImage, path: Option<&str>) -> Value {
     for c in &image.pixels {
         buf.extend_from_slice(&c.to_array());
     }
-    let Some(img) = image::RgbaImage::from_raw(w as u32, h as u32, buf) else { return json!({"ok": false, "error": "bad image"}) };
     let path = path.map(str::to_string).unwrap_or_else(|| std::env::temp_dir().join("cadcraft-shot.png").to_string_lossy().to_string());
-    match img.save(&path) {
+    match cadcraft_render::png::encode_rgba8(w as u32, h as u32, &buf).and_then(|png| std::fs::write(&path, png).map_err(|e| e.to_string())) {
         Ok(()) => json!({"ok": true, "result": {"path": path, "width": w, "height": h}}),
         Err(e) => json!({"ok": false, "error": e.to_string()}),
     }
