@@ -52,3 +52,13 @@ pub fn encode_pixmap(pm: &tiny_skia::Pixmap) -> Result<Vec<u8>, String> {
     }
     encode_rgba8(pm.width(), pm.height(), &pixels)
 }
+
+/// Decode a PNG into a (premultiplied) pixmap, as `tiny_skia::Pixmap::decode_png` did.
+pub fn decode_pixmap(bytes: &[u8]) -> Result<tiny_skia::Pixmap, String> {
+    let img = decode_rgba8(bytes)?;
+    let mut pm = tiny_skia::Pixmap::new(img.width, img.height).ok_or("the PNG is empty or too large")?;
+    for (dst, &[r, g, b, a]) in pm.pixels_mut().iter_mut().zip(img.pixels.as_chunks::<4>().0) {
+        *dst = tiny_skia::ColorU8::from_rgba(r, g, b, a).premultiply();
+    }
+    Ok(pm)
+}
