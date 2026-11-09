@@ -12,17 +12,17 @@ fn main() {
     if std::path::Path::new("../../assets/app-icon/cadcraft.ico").exists() {
         res.set_icon("../../assets/app-icon/cadcraft.ico");
     }
-    res.set("ProductName", "CADCraft")
-        .set("FileDescription", "CADCraft computer-aided design")
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) 2026 ArtCraft Team and the CADCraft contributors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "cadcraft.exe")
-        .set("InternalName", "cadcraft");
+    res.set("ProductName", "Freehold CAD")
+        .set("FileDescription", "Freehold CAD computer-aided design")
+        .set("CompanyName", "Freehold")
+        .set("LegalCopyright", "Copyright (c) 2026 ArtCraft Team and the CADCraft contributors, and the Freehold CAD contributors. MIT OR Apache-2.0.")
+        .set("OriginalFilename", "freehold-cad.exe")
+        .set("InternalName", "freehold-cad");
     if let Err(e) = res.compile() {
         if std::env::var_os("CADCRAFT_REQUIRE_WINRES").is_some() {
             eprintln!("embedding Windows resources failed: {e}");
             std::process::exit(1);
         }
-        println!("cargo:warning=cadcraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=freehold-cad.exe built without icon/version resources: {e}");
     }
 }

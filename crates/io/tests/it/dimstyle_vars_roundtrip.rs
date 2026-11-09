@@ -75,7 +75,7 @@ fn new_dimstyle_variables_roundtrip_in_the_table() {
     let end = lines[rec..].windows(2).position(|w| w == ["0", "DIMSTYLE"] || w == ["0", "ENDTAB"]).map_or(lines.len(), |e| rec + e);
     let rec = &lines[rec..end];
     assert!(rec.windows(2).any(|w| w == ["289", "1"]), "DIMATFIT as a group");
-    assert!(rec.windows(4).any(|w| w == ["1001", "CADCRAFT", "1000", "DIMVARS"]));
+    assert!(rec.windows(4).any(|w| w == ["1001", "FREEHOLDCAD", "1000", "DIMVARS"]));
     let after = |code: &str| rec.windows(4).find(|w| w[0] == "1070" && w[1] == code).map(|w| (w[2].to_string(), w[3].to_string())).unwrap();
     let (g, jog) = after("50");
     assert!(g == "1040" && (jog.parse::<f64>().unwrap() - 30f64.to_radians()).abs() < 1e-9, "{jog}");

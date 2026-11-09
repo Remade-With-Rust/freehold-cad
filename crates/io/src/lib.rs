@@ -237,6 +237,7 @@ pub fn write_dxf(d: &Drawing) -> String {
 
 /// Regions, written as closed polylines.
 mod dxf_region;
+mod freehold_names;
 
 #[cfg(test)]
 mod tests;

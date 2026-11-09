@@ -8,7 +8,7 @@ version = "0.18.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/storytold/cadcraft"
+repository = "https://mata.network/help"
 
 [workspace.dependencies]
 # Remade With Rust: pure-Rust allocator (a double free aborts instead of handing one block to
@@ -115,9 +115,9 @@ debug = 0
 [patch.crates-io]
 # Remade With Rust: serde_json fork with byte-identical output, for the whole dependency graph.
 serde_json = { git = "https://github.com/Remade-With-Rust/rusty_json_turbo", rev = "fedea2aa8025f4d7fd4eb02ea6041fbbee4d4d34" }
-krilla = { version = "=0.8.2", git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
-hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
-hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
+krilla = { version = "=0.8.2", path = "../craft-libs-92d392c/vendor/krilla" }
+hayro-syntax = { path = "../craft-libs-92d392c/vendor/hayro-syntax" }
+hayro-jbig2 = { path = "../craft-libs-92d392c/vendor/hayro-jbig2" }
 
 # Keep the complete egui family and native event bridge on reviewed fork commits.
 ecolor = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
@@ -132,3 +132,12 @@ egui_extras = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799
 egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
 eframe = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
 winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
+
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs/crates/update" }
+craft-ui = { path = "../craft-libs-92d392c/crates/ui" }
+craft-window = { path = "../craft-libs-92d392c/crates/window" }
+craft-pdf = { path = "../craft-libs-92d392c/crates/pdf" }
+craft-docpath = { path = "../craft-libs-92d392c/crates/docpath" }
+craft-i18n = { path = "../craft-libs-92d392c/crates/i18n" }
+craft-fonts-build = { path = "../craft-libs-92d392c/crates/fonts-build" }

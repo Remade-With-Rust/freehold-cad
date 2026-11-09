@@ -11,6 +11,8 @@ fn main() {
         std::process::exit(code);
     }
     cadcraft_io::dwg_worker::use_own_worker();
+    // FH-21: the CLI reads no startup LISP and opens no .lsp, but its engine starts off too.
+    cadcraft_engine::lisp::auto::start_with_lisp_off();
     // `args_os`, not `args`: a non-Unicode argument (a Latin-1 file name on Linux) must be
     // reported as an error, not panic before anything is printed.
     let code = cadcraft_cli::run(std::env::args_os().skip(1), &mut std::io::stdout(), &mut std::io::stderr());

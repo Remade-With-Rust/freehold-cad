@@ -1,7 +1,6 @@
-# CADCraft Bosnian interface catalog — original translations by Nine (@nine-codes) with Claude Code (AI-assisted).
+# Freehold CAD Bosnian interface catalog — original translations by Nine (@nine-codes) with Claude Code (AI-assisted).
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# Written from the meaning of CADCraft English strings; no proprietary translations copied.
-# Latin script, Ijekavian; the wording is shared with storytold/craft-i18n (locales/bs/cadcraft.tsv
+# Written from the meaning of Freehold CAD English strings; no proprietary translations copied.
 # and common.tsv). Not yet reviewed by a native speaker.
 # UTF-8: context<TAB>English source<TAB>Bosnian translation.
 # @plural = one|few|other forms for integer counts.
@@ -52,7 +51,7 @@
 	> Greater than	> Veće od
 	A variable name starts with a letter and has only letters, digits and _	Naziv varijable počinje slovom i sadrži samo slova, cifre i _
 	About	O programu
-	About CADCraft	O CADCraftu
+	About Freehold CAD	O Freehold CADu
 	Absolute	Apsolutno
 	Add Leader	Dodaj pokaznu liniju
 	Additional angles	Dodatni uglovi
@@ -114,7 +113,7 @@
 	ByBlock	PoBloku
 	ByColor	PoBoji
 	ByLayer	PoSloju
-	CADCraft Help	Pomoć za CADCraft
+	Freehold CAD Help	Pomoć za Freehold CAD
 	Cancel	Otkaži
 	Cartesian (x, y)	Kartezijske (x, y)
 	Center	Sredina
@@ -439,8 +438,6 @@
 	Jogged	Prelomljeno
 	Jogged Linear	Prelomljeno linearno
 	Join	Spoji
-	Join the ArtCraft Discord…	Pridružite se ArtCraft Discordu…
-	Join us on Discord	Pridružite nam se na Discordu
 	Isometric Plane	Izometrijska ravan
 	Isometric snap	Izometrijsko hvatanje
 	Language	Jezik
@@ -582,7 +579,6 @@
 	Offset	Pomak
 	On	Uključeno
 	On/Off	Uključi/isključi
-	One of the Crafting Apps by the ArtCraft team and community.	Jedna od Crafting aplikacija ArtCraft tima i zajednice.
 	Only in this drawing: {n}	Samo u ovom crtežu: {n}
 	Only in {name}: {n}	Samo u {name}: {n}
 	Oops	Vrati obrisane objekte
@@ -701,7 +697,7 @@
 	Quick Select...	Brzi odabir...
 	QuickCalc	Brzi kalkulator
 	QuickCalc Pick	Odabir za brzi kalkulator
-	Quit CADCraft	Zatvori CADCraft
+	Quit Freehold CAD	Zatvori Freehold CAD
 	Radius	Poluprečnik
 	Raster Image	Rasterska slika
 	Ray	Zraka
@@ -932,7 +928,7 @@
 	Specify insertion point	Navedite tačku umetanja
 	A drawing opened from a file keeps that file's format.	Crtež otvoren iz datoteke zadržava format te datoteke.
 	An array that would create more objects than this is refused.	Niz koji bi kreirao više objekata od ovoga se odbija.
-	CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	CADCraft čuva ove postavke, načine hvatanja objekata i prekidače za crtanje za vaš korisnički račun i vraća ih pri pokretanju.
+	Freehold CAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Freehold CAD čuva ove postavke, načine hvatanja objekata i prekidače za crtanje za vaš korisnički račun i vraća ih pri pokretanju.
 	Changes apply at once and are kept for next time.	Promjene se primjenjuju odmah i čuvaju za sljedeći put.
 	Command line history	Historija komandne linije
 	Copy as JSON	Kopiraj kao JSON
@@ -1178,7 +1174,7 @@
 @plural	{n} contributor	{n} saradnik|{n} saradnika|{n} saradnika
 	Drawing as bytes	Crtež kao bajtovi
 	Services	Usluge
-	Hide CADCraft	Sakrij CADCraft
+	Hide Freehold CAD	Sakrij Freehold CAD
 	Hide Others	Sakrij ostale
 	Accessibility	Pristupačnost
 	Show System Cursor	Prikaži sistemski kursor
@@ -1212,7 +1208,7 @@
 	X	X
 	Y	Y
 	B	B
-	CADCraft	CADCraft
+	Freehold CAD	Freehold CAD
 	More toolbar commands	Više naredbi trake s alatima
 menu	View	Prikaz
 menu	Draw	Crtaj
@@ -1224,7 +1220,7 @@ menu	Modify	Izmijeni
 	Query Texts	Upit o tekstovima
 	Analyze Shapes	Analiziraj oblike
 	Check for Updates…	Provjeri ažuriranja…
-	CADCraft is up to date.	CADCraft je ažuran.
+	Freehold CAD is up to date.	Freehold CAD je ažuran.
 	Could not check for updates.	Nije moguće provjeriti ažuriranja.
 	3D Mouse	3D miš
 	3D Mouse Navigation	Navigacija 3D mišem

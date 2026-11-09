@@ -68,7 +68,7 @@ impl App {
         };
         if let Err(error) = result {
             if self.workspace_error.as_ref() != Some(&error) {
-                eprintln!("CADCraft workspace: {error}");
+                eprintln!("Freehold CAD workspace: {error}");
                 self.cad.set_status(format!("Workspace could not be saved: {error}"));
                 self.workspace_error = Some(error);
             }
@@ -217,7 +217,7 @@ fn restores_window() -> bool {
 fn window_options(restoring: bool) -> eframe::NativeOptions {
     eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("CADCraft")
+            .with_title("Freehold CAD")
             .with_inner_size([1600.0, 1000.0])
             .with_min_inner_size([900.0, 560.0])
             .with_drag_and_drop(true)
@@ -241,7 +241,7 @@ fn window_options(restoring: bool) -> eframe::NativeOptions {
     }
 }
 
-const APP_ID: &str = "ai.storyteller.cadcraft";
+const APP_ID: &str = "network.mata.freehold.cad";
 
 /// The key eframe saves the main window state under in its storage.
 const WINDOW_KEY: &str = "window";
@@ -262,11 +262,12 @@ fn app_icon() -> Option<egui::IconData> {
 }
 
 fn version_string() -> String {
-    format!("cadcraft {}", cadcraft_engine::build_version())
+    format!("freehold-cad {}", cadcraft_engine::build_version())
 }
 
 /// Parse CLI options (`--control`, `--sample`, files, `--version`), install logging and I/O hooks, build the services and app, and run eframe.
 fn main() -> eframe::Result {
+    cadcraft_engine::lisp::auto::start_with_lisp_off();
     // A copy of this program started to read or write a DWG file does only that.
     if let Some(code) = cadcraft_io::dwg_worker::serve_if_asked() {
         std::process::exit(code);
@@ -278,7 +279,7 @@ fn main() -> eframe::Result {
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(done) = craft_update::self_update::finish(&cadcraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>()) {
         if let Err(e) = done {
-            eprintln!("CADCraft update helper failed: {e}");
+            eprintln!("Freehold CAD update helper failed: {e}");
             std::process::exit(1);
         }
         return Ok(());
@@ -288,6 +289,9 @@ fn main() -> eframe::Result {
     // standard error and exits 2 before the window opens.
     let launch = launch_args::parse(launch_args::command(), std::env::args_os().skip(1)).unwrap_or_else(|e| e.exit());
     let vars = env::Env::read();
+    if let Some(dir) = vars.config_dir.as_ref() {
+        cadcraft_engine::lisp::auto::remember_choice_in(dir.join(cadcraft_engine::lisp::auto::CHOICE_FILE_NAME));
+    }
     let (control_port, sample, files) = (launch.control, launch.sample, launch.files);
     // The log file lives under the settings directory; opened after the arguments, so `--version`
     // leaves no file behind. Records logged until now are written to it first.
@@ -357,7 +361,7 @@ fn main() -> eframe::Result {
         }));
     }
     eframe::run_native(
-        "CADCraft",
+        "Freehold CAD",
         options,
         Box::new(move |cc| {
             let mut app = CadApp::new(Session::empty(), services());
@@ -367,7 +371,7 @@ fn main() -> eframe::Result {
             }
             app.set_system_cursor_default(vars.system_cursor == Switch::On);
             if let Some(error) = &workspace_error {
-                eprintln!("CADCraft workspace: {error}");
+                eprintln!("Freehold CAD workspace: {error}");
                 app.set_status(error);
             }
             app.system_languages = vars.locale.map(|s| vec![s]).unwrap_or_else(|| sys_locale::get_locales().collect());
@@ -496,5 +500,19 @@ mod tests {
         let mut raw = egui::RawInput::default();
         follow_desktop(&mut raw, None);
         assert_eq!(raw.system_theme, None);
+    }
+}
+
+
+#[cfg(test)]
+mod freehold_tests {
+    /// The app can't be started in a test, so at least its first line can't go quietly.
+    #[test]
+    fn the_app_turns_lisp_off_before_anything_else() {
+        let source = include_str!("main.rs");
+        let main = source.find(concat!("fn main() -> ", "eframe::Result {")).expect("main");
+        let off = source.find(concat!("auto::start_with_", "lisp_off();")).expect("the line that turns LISP off");
+        assert!(off > main && off - main < 90, "first thing in main");
+        assert!(source.contains(concat!("auto::remember_", "choice_in(")), "the person's choice is read");
     }
 }
