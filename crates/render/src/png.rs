@@ -44,7 +44,7 @@ pub fn encode_rgba8(width: u32, height: u32, pixels: &[u8]) -> Result<Vec<u8>, S
 }
 
 /// Encode a rendered (premultiplied) pixmap: PNG stores straight alpha, so demultiply first.
-pub fn encode_pixmap(pm: &tiny_skia::Pixmap) -> Result<Vec<u8>, String> {
+pub fn encode_pixmap(pm: &rusty_raster::Pixmap) -> Result<Vec<u8>, String> {
     let mut pixels = Vec::with_capacity(pm.data().len());
     for p in pm.pixels() {
         let c = p.demultiply();
@@ -54,11 +54,12 @@ pub fn encode_pixmap(pm: &tiny_skia::Pixmap) -> Result<Vec<u8>, String> {
 }
 
 /// Decode a PNG into a (premultiplied) pixmap, as `tiny_skia::Pixmap::decode_png` did.
-pub fn decode_pixmap(bytes: &[u8]) -> Result<tiny_skia::Pixmap, String> {
+pub fn decode_pixmap(bytes: &[u8]) -> Result<rusty_raster::Pixmap, String> {
     let img = decode_rgba8(bytes)?;
-    let mut pm = tiny_skia::Pixmap::new(img.width, img.height).ok_or("the PNG is empty or too large")?;
-    for (dst, &[r, g, b, a]) in pm.pixels_mut().iter_mut().zip(img.pixels.as_chunks::<4>().0) {
-        *dst = tiny_skia::ColorU8::from_rgba(r, g, b, a).premultiply();
+    let mut pm = rusty_raster::Pixmap::new(img.width, img.height).ok_or("the PNG is empty or too large")?;
+    for (dst, &[r, g, b, a]) in pm.pixels_mut().zip(img.pixels.as_chunks::<4>().0) {
+        let c = rusty_raster::ColorU8::from_rgba(r, g, b, a).premultiply();
+        *dst = [c.red(), c.green(), c.blue(), c.alpha()];
     }
     Ok(pm)
 }

@@ -13,7 +13,7 @@ cadcraft-geom = { workspace = true }
 cadcraft-color = { workspace = true }
 cadcraft-doc = { workspace = true }
 cadcraft-fonts = { workspace = true }
-tiny-skia = { workspace = true }
+rusty_raster = { workspace = true }
 rusty_png = { workspace = true }
 lyon_tessellation = { workspace = true }
 

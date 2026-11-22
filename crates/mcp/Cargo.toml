@@ -20,4 +20,4 @@ getrandom = "0.4"
 
 [dev-dependencies]
 # Reads the pixels of rendered PNGs in the tests.
-tiny-skia = { workspace = true }
+rusty_raster = { workspace = true }

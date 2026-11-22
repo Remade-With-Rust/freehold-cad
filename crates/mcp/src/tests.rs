@@ -261,7 +261,7 @@ fn a_lazy_bridge_starts_without_the_app_and_says_how_to_open_it() {
 }
 
 /// The pixels of a `render` tool result.
-fn render_pixels(s: &mut Server, args: Value) -> tiny_skia::Pixmap {
+fn render_pixels(s: &mut Server, args: Value) -> rusty_raster::Pixmap {
     let img = tool(s, "render", args);
     assert_eq!(img["type"], "image", "{img}");
     let png = cadcraft_engine::cmd::file::base64_decode(img["data"].as_str().unwrap()).unwrap();
@@ -269,14 +269,14 @@ fn render_pixels(s: &mut Server, args: Value) -> tiny_skia::Pixmap {
 }
 
 /// The RGB of pixel (x, y).
-fn rgb(pm: &tiny_skia::Pixmap, x: u32, y: u32) -> (u8, u8, u8) {
+fn rgb(pm: &rusty_raster::Pixmap, x: u32, y: u32) -> (u8, u8, u8) {
     let c = pm.pixel(x, y).unwrap();
     (c.red(), c.green(), c.blue())
 }
 
 /// The pixel of the middle column that differs most from the corner: what the line along the
 /// middle of the image is drawn with.
-fn ink(pm: &tiny_skia::Pixmap) -> (u8, u8, u8) {
+fn ink(pm: &rusty_raster::Pixmap) -> (u8, u8, u8) {
     let bg = rgb(pm, 0, 0);
     let far = |c: &(u8, u8, u8)| bg.0.abs_diff(c.0) as u32 + bg.1.abs_diff(c.1) as u32 + bg.2.abs_diff(c.2) as u32;
     (0..pm.height()).map(|y| rgb(pm, pm.width() / 2, y)).max_by_key(far).unwrap()

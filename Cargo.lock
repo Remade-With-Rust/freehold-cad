@@ -763,10 +763,10 @@ dependencies = [
  "quick-xml 0.42.0",
  "rusty_jpeg",
  "rusty_png",
+ "rusty_raster",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
- "tiny-skia",
 ]
 
 [[package]]
@@ -779,8 +779,8 @@ dependencies = [
  "clap",
  "getrandom 0.4.3",
  "log",
+ "rusty_raster",
  "serde_json",
- "tiny-skia",
 ]
 
 [[package]]
@@ -794,8 +794,8 @@ dependencies = [
  "lyon_tessellation",
  "rayon",
  "rusty_png",
+ "rusty_raster",
  "serde_json",
- "tiny-skia",
 ]
 
 [[package]]
@@ -4260,6 +4260,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "rusty_raster"
+version = "0.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eb1c468dace6eab2ca78733dc27504c74cd272ec2e46eab9bde3facdd24d04a8"
+
+[[package]]
 name = "ryu"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4800,20 +4806,6 @@ checksum = "7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85"
 dependencies = [
  "num-conv",
  "time-core",
-]
-
-[[package]]
-name = "tiny-skia"
-version = "0.12.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47ffee5eaaf5527f630fb0e356b90ebdec84d5d18d937c5e440350f88c5a91ea"
-dependencies = [
- "arrayref",
- "arrayvec",
- "bytemuck",
- "cfg-if",
- "log",
- "tiny-skia-path",
 ]
 
 [[package]]

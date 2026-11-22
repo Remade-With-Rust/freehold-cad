@@ -105,10 +105,10 @@ fn raster_draws_pixels() {
     let l = build(&d, &Space::Model, &Options::default());
     let v = View::fit(&l.bounds, 200, 200, 0.1);
     let pm = render(&l, &v, &RasterOptions::default()).unwrap();
-    let bg = pm.pixels().iter().filter(|p| p.red() == 33).count();
+    let bg = pm.pixels().filter(|p| p.red() == 33).count();
     assert!(bg < 200 * 200);
     // A red pixel exists from the circle.
-    assert!(pm.pixels().iter().any(|p| p.red() > 200 && p.green() < 60));
+    assert!(pm.pixels().any(|p| p.red() > 200 && p.green() < 60));
 }
 
 #[test]
@@ -1005,10 +1005,10 @@ fn wide_polyline_centre_line_is_drawn_on_screen_only() {
 }
 
 /// Each primitive stroked or filled on its own, as `render` did before it batched hairlines.
-fn render_one_by_one(list: &DisplayList, view: &View, o: &RasterOptions) -> tiny_skia::Pixmap {
-    use tiny_skia::{FillRule, LineCap, LineJoin, Paint, PathBuilder, Pixmap, Stroke, Transform};
+fn render_one_by_one(list: &DisplayList, view: &View, o: &RasterOptions) -> rusty_raster::Pixmap {
+    use rusty_raster::{FillRule, LineCap, LineJoin, Paint, PathBuilder, Pixmap, Stroke, Transform};
     let mut pm = Pixmap::new(view.width, view.height).unwrap();
-    pm.fill(tiny_skia::Color::from_rgba8(o.background.0, o.background.1, o.background.2, 255));
+    pm.fill(rusty_raster::Color::from_rgba8(o.background.0, o.background.1, o.background.2, 255));
     for p in &list.prims {
         let c = p.display_rgb(o.background);
         let mut paint = Paint::default();

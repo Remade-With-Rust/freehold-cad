@@ -47,7 +47,9 @@ chrono = { version = "0.4.45", default-features = false, features = ["std"] }
 rayon = "1"
 
 # rendering / formats
-tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+# Anti-aliased rasterising (crates/render, io, mcp): rusty_raster, the house pure-Rust rasteriser with
+# tiny-skia 0.12's API (Freehold CAD round). No default features: crates/render/src/png.rs encodes PNG.
+rusty_raster = { version = "0.1.6", default-features = false }
 # PNG read and write (Remade With Rust): exports, plot previews, screenshots, the app icon,
 # attached images.
 rusty_png = "0.3"

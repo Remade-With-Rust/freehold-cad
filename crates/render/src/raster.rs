@@ -1,8 +1,8 @@
-//! CPU rasteriser: draws a display list with tiny-skia (PNG export, plot preview, tests).
+//! CPU rasteriser: draws a display list with rusty_raster (PNG export, plot preview, tests).
 
 use cadcraft_color::Rgb;
 use cadcraft_geom::{Bounds2, Vec2};
-use tiny_skia::{FillRule, LineCap, LineJoin, Paint, PathBuilder, Pixmap, Stroke, Transform};
+use rusty_raster::{FillRule, LineCap, LineJoin, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
 use crate::{DImage, DisplayList, Kind};
 
@@ -81,7 +81,7 @@ pub fn render(list: &DisplayList, view: &View, o: &RasterOptions) -> Option<Pixm
         return None;
     }
     let mut pm = Pixmap::new(view.width, view.height)?;
-    pm.fill(tiny_skia::Color::from_rgba8(o.background.0, o.background.1, o.background.2, 255));
+    pm.fill(rusty_raster::Color::from_rgba8(o.background.0, o.background.1, o.background.2, 255));
     let vis = view.world_bounds();
     let mut hairlines = Hairlines::default();
     let mut screen: Vec<(f32, f32)> = Vec::new();
@@ -147,7 +147,7 @@ pub fn render(list: &DisplayList, view: &View, o: &RasterOptions) -> Option<Pixm
                     let (x, y) = view.to_screen(*q);
                     // Filled as a path: tiny-skia's anti-aliased `fill_rect` trips a debug
                     // assertion on rects under two pixels wide whose sides both fall mid-pixel.
-                    if let Some(r) = tiny_skia::Rect::from_xywh(x - 0.5, y - 0.5, 1.5, 1.5) {
+                    if let Some(r) = rusty_raster::Rect::from_xywh(x - 0.5, y - 0.5, 1.5, 1.5) {
                         pm.fill_path(&PathBuilder::from_rect(r), &paint, FillRule::Winding, Transform::identity(), None);
                     }
                 }
@@ -179,7 +179,7 @@ pub fn render(list: &DisplayList, view: &View, o: &RasterOptions) -> Option<Pixm
     Some(pm)
 }
 
-/// Whether tiny-skia strokes a line `width` pixels wide (untransformed) as a hairline: zero
+/// Whether rusty_raster strokes a line `width` pixels wide (untransformed) as a hairline: zero
 /// width, or at most one pixel when anti-aliased.
 fn is_hairline(width: f32, antialias: bool) -> bool {
     width == 0.0 || (antialias && width <= 1.0)
@@ -195,7 +195,7 @@ fn batchable(v: f32) -> bool {
 
 /// Consecutive hairline polylines with the same colour, alpha and width, stroked as one path.
 ///
-/// tiny-skia draws a hairline segment by segment straight onto the pixmap (each segment with
+/// rusty_raster (as tiny-skia) draws a hairline segment by segment straight onto the pixmap (each segment with
 /// its own caps, a polyline's first and last segment extended for round caps), so one path of
 /// several polylines paints exactly the pixels, in the same order, as stroking them one by one;
 /// it saves building a paint pipeline and a path per polyline. Thicker strokes are filled
@@ -270,20 +270,20 @@ fn image(pm: &mut Pixmap, img: &DImage, view: &View, alpha: u8, antialias: bool)
     let r = &img.raster;
     let Some(to_screen) = grid_to_screen(img, view) else { return };
     let Ok(mask) = clip_mask(pm, img, view, antialias) else { return };
-    // tiny-skia wants premultiplied pixels; opaque ones already are.
+    // rusty_raster wants premultiplied pixels; opaque ones already are.
     let owned;
     let pixels = if r.opaque() {
-        tiny_skia::PixmapRef::from_bytes(r.rgba(), r.width(), r.height())
+        rusty_raster::PixmapRef::from_bytes(r.rgba(), r.width(), r.height())
     } else {
         owned = premultiplied(r);
         owned.as_ref().map(Pixmap::as_ref)
     };
     let Some(pixels) = pixels else { return };
     let paint = Paint {
-        shader: tiny_skia::Pattern::new(
+        shader: rusty_raster::Pattern::new(
             pixels,
-            tiny_skia::SpreadMode::Pad,
-            tiny_skia::FilterQuality::Bilinear,
+            rusty_raster::SpreadMode::Pad,
+            rusty_raster::FilterQuality::Bilinear,
             img.opacity(alpha),
             Transform::identity(),
         ),
@@ -293,7 +293,7 @@ fn image(pm: &mut Pixmap, img: &DImage, view: &View, alpha: u8, antialias: bool)
     // The picture's own rectangle in its pixel grid, carried to the screen by `to_screen`.
     // Filled as a path: tiny-skia's anti-aliased `fill_rect` trips a debug assertion on narrow
     // rects (see the points above), which a one-pixel image drawn at its own size would be.
-    if let Some(rect) = tiny_skia::Rect::from_xywh(0.0, 0.0, r.width() as f32, r.height() as f32) {
+    if let Some(rect) = rusty_raster::Rect::from_xywh(0.0, 0.0, r.width() as f32, r.height() as f32) {
         pm.fill_path(&PathBuilder::from_rect(rect), &paint, FillRule::Winding, to_screen, mask.as_ref());
     }
 }
@@ -312,14 +312,14 @@ fn grid_to_screen(img: &DImage, view: &View) -> Option<Transform> {
 struct Hidden;
 
 /// The part of the picture `img`'s clip outlines leave visible: `None` for all of it.
-fn clip_mask(pm: &Pixmap, img: &DImage, view: &View, antialias: bool) -> Result<Option<tiny_skia::Mask>, Hidden> {
-    let mut mask: Option<tiny_skia::Mask> = None;
+fn clip_mask(pm: &Pixmap, img: &DImage, view: &View, antialias: bool) -> Result<Option<rusty_raster::Mask>, Hidden> {
+    let mut mask: Option<rusty_raster::Mask> = None;
     for outline in &img.clips {
         let path = outline_path(outline, view).ok_or(Hidden)?;
         match &mut mask {
             // The first outline starts the mask; each further one narrows it.
             None => {
-                let mut m = tiny_skia::Mask::new(pm.width(), pm.height()).ok_or(Hidden)?;
+                let mut m = rusty_raster::Mask::new(pm.width(), pm.height()).ok_or(Hidden)?;
                 m.fill_path(&path, FillRule::EvenOdd, antialias, Transform::identity());
                 mask = Some(m);
             }
@@ -330,7 +330,7 @@ fn clip_mask(pm: &Pixmap, img: &DImage, view: &View, antialias: bool) -> Result<
 }
 
 /// A closed world-space outline as a screen path.
-fn outline_path(outline: &[Vec2], view: &View) -> Option<tiny_skia::Path> {
+fn outline_path(outline: &[Vec2], view: &View) -> Option<rusty_raster::Path> {
     let mut pb = PathBuilder::new();
     for (i, q) in outline.iter().enumerate() {
         let (x, y) = view.to_screen(*q);
@@ -351,7 +351,7 @@ fn premultiplied(r: &cadcraft_doc::Raster) -> Option<Pixmap> {
         let m = |c: &u8| ((u16::from(*c) * u16::from(*a) + 127) / 255) as u8;
         data.extend_from_slice(&[m(red), m(green), m(blue), *a]);
     }
-    Pixmap::from_vec(data, tiny_skia::IntSize::from_wh(r.width(), r.height())?)
+    Pixmap::from_vec(data, rusty_raster::IntSize::from_wh(r.width(), r.height())?)
 }
 
 /// Render and encode as PNG.
