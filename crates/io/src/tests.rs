@@ -1405,7 +1405,7 @@ fn file_arrowhead_blocks_with_standard_names_are_kept() {
             assert_eq!(kinds(&back, name), kinds(&d, name), "{what}: {name}");
         }
         let again = write_dxf(&back);
-        assert!(!again.contains("\nSOLID\r"), "{what}: no arrowhead geometry of CADCraft's is written");
+        assert!(!again.contains("\nSOLID\r"), "{what}: no arrowhead geometry of Freehold CAD's is written");
         assert_eq!(kinds(&roundtrip(&back), "_Dot"), kinds(&d, "_Dot"), "{what}: a second save keeps it too");
     }
 }
@@ -1508,12 +1508,12 @@ fn oversized_dwg_and_dxf_are_rejected_early() {
 
     let limits = cadcraft_dwg::Limits { max_dwg_bytes: 100_000, ..cadcraft_dwg::Limits::DEFAULT };
     let e = cadcraft_dwg::dwg_to_dxf_with(&dwg, limits).unwrap_err();
-    assert!(e.starts_with("DWG: the file is 0.") && e.ends_with("MB, larger than the 0.1 MB CADCraft opens"), "{e}");
+    assert!(e.starts_with("DWG: the file is 0.") && e.ends_with("MB, larger than the 0.1 MB Freehold CAD opens"), "{e}");
 
     // Lines that aren't even group codes: the size is reported before anything is parsed.
     let text = "not a group code\nx\n".repeat(60);
     let e = cadcraft_dxf::parse_with_limit(text.as_bytes(), 50).unwrap_err();
-    assert_eq!(e.to_string(), "drawing too large: 60 DXF group codes, more than the 50 CADCraft reads (set CADCRAFT_MAX_DXF_TAGS to read more)");
+    assert_eq!(e.to_string(), "drawing too large: 60 DXF group codes, more than the 50 Freehold CAD reads (set CADCRAFT_MAX_DXF_TAGS to read more)");
 }
 
 /// Issue #800: one unreadable object record doesn't fail the whole DWG. The reader skips it, the
@@ -1613,7 +1613,7 @@ fn dimension_associativity_roundtrips() {
     let mut skipping = false;
     for t in tags {
         if t.code == 1001 {
-            skipping = t.str() == "CADCRAFT";
+            skipping = t.str() == "FREEHOLDCAD";
         } else if t.code < 1000 {
             skipping = false;
         }
@@ -1718,7 +1718,7 @@ fn polyline_vertex_dimensions_round_trip_by_segment() {
     let mut in_ref = false;
     for mut t in tags {
         if t.code == 1001 {
-            skipping = t.str() == "CADCRAFT";
+            skipping = t.str() == "FREEHOLDCAD";
         } else if t.code < 1000 {
             skipping = false;
         }
@@ -1803,7 +1803,7 @@ fn constraints_and_parameters_roundtrip_exactly() {
     let mut d = Drawing::new_imperial();
     let (constraints, parametric) = parametric_sample(&mut d);
     let text = write_dxf(&d);
-    assert!(text.contains("CADCRAFT_CONSTRAINTS") && text.contains("XRECORD"));
+    assert!(text.contains("FREEHOLDCAD_CONSTRAINTS") && text.contains("XRECORD"));
     assert!(!text.contains("\\U+0041"), "no DXF unicode escape may appear in the payload");
     let back = read_dxf(text.as_bytes()).unwrap();
     assert_eq!(back.constraints, constraints);
@@ -1812,7 +1812,7 @@ fn constraints_and_parameters_roundtrip_exactly() {
     assert_eq!(again.constraints, constraints);
     assert_eq!(again.parametric, parametric);
     // Drawings without parametric data carry no record.
-    assert!(!write_dxf(&Drawing::new_imperial()).contains("CADCRAFT_CONSTRAINTS"));
+    assert!(!write_dxf(&Drawing::new_imperial()).contains("FREEHOLDCAD_CONSTRAINTS"));
 }
 
 #[test]
@@ -1833,7 +1833,7 @@ fn layer_states_roundtrip_next_to_constraints() {
     }
     d.layer_states.push(LayerState { name: "All off".into(), layers: off });
     let text = write_dxf(&d);
-    assert!(text.contains("CADCRAFT_LAYERSTATES"));
+    assert!(text.contains("FREEHOLDCAD_LAYERSTATES"));
     let back = read_dxf(text.as_bytes()).unwrap();
     assert_eq!(back.layer_states, d.layer_states);
     assert_eq!(back.constraints, constraints);
@@ -1841,7 +1841,7 @@ fn layer_states_roundtrip_next_to_constraints() {
     #[cfg(not(target_arch = "wasm32"))]
     assert_eq!(read(&write(&d, "x.dwg").unwrap(), "x.dwg").unwrap().layer_states, d.layer_states);
     // Drawings without saved layer states carry no record.
-    assert!(!write_dxf(&Drawing::new_imperial()).contains("CADCRAFT_LAYERSTATES"));
+    assert!(!write_dxf(&Drawing::new_imperial()).contains("FREEHOLDCAD_LAYERSTATES"));
 }
 
 fn table_sample() -> Table {
@@ -3026,7 +3026,7 @@ fn svg_left_out_content_is_noted() {
     assert_eq!(kinds(&d), ["Polyline", "Polyline"]);
     assert_eq!(
         d.read_notes,
-        ["SVG: CADCraft doesn't read these yet, so they were left out: 2 texts, 1 raster image, 2 `<use>` copies, \
+        ["SVG: Freehold CAD doesn't read these yet, so they were left out: 2 texts, 1 raster image, 2 `<use>` copies, \
           1 `<style>` sheet (its class rules aren't applied), 1 rectangle with rounded corners (drawn square)"]
     );
     let plain = read(format!("{SVG_PAGE}<rect x=\"1\" y=\"1\" width=\"4\" height=\"3\"/></svg>").as_bytes(), "a.svg").unwrap();

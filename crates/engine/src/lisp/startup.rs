@@ -29,6 +29,9 @@ impl Session {
 
     /// Load the startup files into the active drawing, once (from [`Session::lisp_tick`]).
     pub(crate) fn lisp_autoload(&mut self) {
+        if !super::auto::allowed() {
+            return;
+        }
         let Some(dir) = self.lisp.support_dir.clone() else { return };
         if self.lisp.active {
             return;
@@ -47,12 +50,14 @@ impl Session {
                 self.lisp.acad_loaded = true;
             }
             self.lisp.files.insert(name.trim_end_matches(".lsp").to_string(), text.clone());
+            super::auto::note_ran();
             // Startup files don't ask for input: they run to the end. Errors are shown.
             if let Err(e) = self.lisp_eval(&text, false, true, Vec::new()) {
                 self.echo(format!("{name}: {e}"));
             }
         }
         if matches!(self.lisp_var("S::STARTUP"), Value::Func(_) | Value::Subr(_)) {
+            super::auto::note_ran();
             let _ = self.lisp_eval("(S::STARTUP)", false, true, Vec::new());
         }
     }

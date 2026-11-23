@@ -10,6 +10,7 @@ mod drawing;
 pub mod eval;
 pub mod input;
 pub mod read;
+pub mod auto;
 mod startup;
 pub mod value;
 

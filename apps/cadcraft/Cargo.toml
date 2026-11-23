@@ -1,12 +1,13 @@
 [package]
 name = "cadcraft"
-description = "CADCraft desktop app"
+description = "Freehold CAD desktop app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version = "1.95"
 publish = false
-default-run = "cadcraft"
+default-run = "freehold-cad"
+autobins = false
 
 [lints]
 workspace = true
@@ -67,3 +68,7 @@ windows = { version = "0.62", features = ["UI_ViewManagement"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 hidapi = { version = "2.6.7", default-features = false, features = ["linux-native-basic-udev"] }
+
+[[bin]]
+name = "freehold-cad"
+path = "src/main.rs"

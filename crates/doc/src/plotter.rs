@@ -1,6 +1,6 @@
 //! Plotter configurations: output devices with their paper sizes and printable areas.
 //!
-//! A configuration is a file in our own format (`*.plotter.json`, UTF-8 JSON with a format
+//! A configuration is a file in our own format (`*.free-cad-plotter`, UTF-8 JSON with a format
 //! marker, see `docs/plotters.md`). It names the output (PDF, PNG or SVG), the paper sizes the
 //! device offers (each with the margins that bound its printable area), the raster resolution
 //! and the default orientation. Binary `.pc3` files are not read.
@@ -8,7 +8,7 @@
 use serde::{Deserialize, Serialize};
 
 /// File-name suffix of plotter configuration files.
-pub const PLOTTER_FILE_EXT: &str = ".plotter.json";
+pub const PLOTTER_FILE_EXT: &str = ".free-cad-plotter";
 /// Largest plotter configuration file read (bytes).
 pub const MAX_PLOTTER_FILE: usize = 1 << 20;
 /// Most paper sizes one device keeps.
@@ -18,7 +18,9 @@ pub const MAX_PLOTTER_NAME: usize = 100;
 /// Largest paper side (mm), as for page setups.
 pub const MAX_PAPER_MM: f64 = 5080.0;
 
-const FILE_MARKER: &str = "cadcraftPlotter";
+const FILE_MARKER: &str = "freeholdCadPlotter";
+/// The marker CADCraft wrote, still read.
+const OLD_FILE_MARKER: &str = "cadcraftPlotter";
 const FILE_VERSION: u64 = 1;
 
 /// What a device writes.
@@ -191,11 +193,11 @@ impl PlotterConfig {
         if text.len() > MAX_PLOTTER_FILE {
             return Err("the plotter configuration file is too large".into());
         }
-        let v: serde_json::Value = serde_json::from_str(text).map_err(|e| format!("not a CADCraft plotter configuration: {e}"))?;
-        match v.get(FILE_MARKER).and_then(serde_json::Value::as_u64) {
+        let v: serde_json::Value = serde_json::from_str(text).map_err(|e| format!("not a Freehold CAD plotter configuration: {e}"))?;
+        match v.get(FILE_MARKER).or_else(|| v.get(OLD_FILE_MARKER)).and_then(serde_json::Value::as_u64) {
             Some(FILE_VERSION) => {}
-            Some(n) => return Err(format!("plotter configuration format version {n} is newer than this CADCraft reads")),
-            None => return Err(format!("not a CADCraft plotter configuration (no `{FILE_MARKER}`)")),
+            Some(n) => return Err(format!("plotter configuration format version {n} is newer than this Freehold CAD reads")),
+            None => return Err(format!("not a Freehold CAD plotter configuration (no `{FILE_MARKER}`)")),
         }
         let c: PlotterConfig = serde_json::from_value(v).map_err(|e| format!("bad plotter configuration: {e}"))?;
         let c = c.sanitized();
@@ -247,7 +249,30 @@ mod tests {
         assert!(PlotterConfig::from_file_text("{}").is_err());
         assert!(PlotterConfig::from_file_text(r#"{"cadcraftPlotter": 1}"#).is_err(), "needs a name");
         assert!(PlotterConfig::from_file_text(r#"{"cadcraftPlotter": 9, "name": "x"}"#).is_err());
-        assert_eq!(plotter_file_name("../a/b:c").as_deref(), Some("___a_b_c.plotter.json"));
+        assert_eq!(plotter_file_name("../a/b:c").as_deref(), Some("___a_b_c.free-cad-plotter"));
         assert_eq!(plotter_file_name("  "), None);
+    }
+}
+
+
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// A configuration saved by CADCraft opens, and saving it again writes the new marker only.
+    #[test]
+    fn the_old_marker_is_read_and_the_new_one_written() {
+        let old = format!("{{\"{OLD_FILE_MARKER}\": 1, \"name\": \"Big plotter\"}}");
+        let c = PlotterConfig::from_file_text(&old).expect("an old configuration opens");
+        let text = c.to_file_text();
+        assert!(text.contains(FILE_MARKER) && !text.contains(OLD_FILE_MARKER), "{text}");
+    }
+
+    /// A device is kept in a file with Freehold CAD's own extension (Tim, 2026-11-08: a tool's own
+    /// formats are `.free-<short>-<kind>`).
+    #[test]
+    fn a_device_is_kept_under_freehold_cads_extension() {
+        assert_eq!(PLOTTER_FILE_EXT, ".free-cad-plotter");
+        assert_eq!(plotter_file_name("Office A3").as_deref(), Some("Office A3.free-cad-plotter"));
     }
 }

@@ -40,7 +40,9 @@ pub const MAX_NAMED_STYLES: usize = 1024;
 /// Largest table file we read, in bytes.
 pub const MAX_TABLE_FILE: usize = 4 << 20;
 /// Format marker and version of our table files.
-const FILE_MARKER: &str = "cadcraftPlotStyleTable";
+const FILE_MARKER: &str = "freeholdCadPlotStyleTable";
+/// The marker CADCraft wrote, still read.
+const OLD_FILE_MARKER: &str = "cadcraftPlotStyleTable";
 const FILE_VERSION: u64 = 1;
 
 /// Number of styles in a colour-dependent table (one per index colour 1..=255).
@@ -361,11 +363,11 @@ impl PlotStyleTable {
         if text.len() > MAX_TABLE_FILE {
             return Err("the plot style table file is too large".into());
         }
-        let v: serde_json::Value = serde_json::from_str(text).map_err(|e| format!("not a CADCraft plot style table: {e}"))?;
-        match v.get(FILE_MARKER).and_then(serde_json::Value::as_u64) {
+        let v: serde_json::Value = serde_json::from_str(text).map_err(|e| format!("not a Freehold CAD plot style table: {e}"))?;
+        match v.get(FILE_MARKER).or_else(|| v.get(OLD_FILE_MARKER)).and_then(serde_json::Value::as_u64) {
             Some(FILE_VERSION) => {}
-            Some(n) => return Err(format!("plot style table format version {n} is newer than this CADCraft reads")),
-            None => return Err(format!("not a CADCraft plot style table (no `{FILE_MARKER}`)")),
+            Some(n) => return Err(format!("plot style table format version {n} is newer than this Freehold CAD reads")),
+            None => return Err(format!("not a Freehold CAD plot style table (no `{FILE_MARKER}`)")),
         }
         let t: PlotStyleTable = serde_json::from_value(v).map_err(|e| format!("bad plot style table: {e}"))?;
         Ok(t.sanitized())
@@ -467,7 +469,7 @@ mod tests {
         for name in BUILTIN_PLOT_STYLE_TABLES {
             let t = PlotStyleTable::builtin(name).unwrap();
             let text = t.to_file_text();
-            assert!(text.contains("\"cadcraftPlotStyleTable\": 1"));
+            assert!(text.contains("\"freeholdCadPlotStyleTable\": 1"));
             assert_eq!(PlotStyleTable::from_file_text(&text).unwrap(), t, "{name}");
         }
         let mono = PlotStyleTable::builtin(MONOCHROME_CTB).unwrap().to_file_text();
@@ -499,5 +501,25 @@ mod tests {
         assert_eq!(back, t);
         let s: PlotStyle = serde_json::from_value(serde_json::json!({"name": "Thick", "lineweight": 50})).unwrap();
         assert_eq!((s.screening, s.lineweight, s.color), (100, Some(50), None));
+    }
+}
+
+
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// A table saved by CADCraft opens the same, and saving it again writes the new marker only.
+    #[test]
+    fn the_old_marker_is_read_and_the_new_one_written() {
+        for name in BUILTIN_PLOT_STYLE_TABLES {
+            let t = PlotStyleTable::builtin(name).unwrap();
+            let old = t.to_file_text().replace(FILE_MARKER, OLD_FILE_MARKER);
+            assert!(old.contains(OLD_FILE_MARKER) && !old.contains(FILE_MARKER));
+            let back = PlotStyleTable::from_file_text(&old).expect("an old table opens");
+            assert_eq!(back, t, "{name}");
+            let text = back.to_file_text();
+            assert!(text.contains(FILE_MARKER) && !text.contains(OLD_FILE_MARKER), "{text}");
+        }
     }
 }

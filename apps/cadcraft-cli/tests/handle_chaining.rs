@@ -7,12 +7,12 @@
 use std::process::{Command, Output};
 
 fn run(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_cadcraft-cli"))
+    Command::new(env!("CARGO_BIN_EXE_freehold-cad-cli"))
         .args(args)
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
         .output()
-        .expect("run cadcraft-cli")
+        .expect("run freehold-cad-cli")
 }
 
 /// The issue's sequence: `viewport.set` straight after `mview`, addressing the new viewport by the

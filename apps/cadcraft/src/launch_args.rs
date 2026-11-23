@@ -11,9 +11,9 @@ use std::path::PathBuf;
 use cadcraft_mcp::args::{blank_env_is_unset, name_env_vars};
 use clap::{Command, CommandFactory, FromArgMatches, Parser};
 
-/// Opens CADCraft with the given files
+/// Opens Freehold CAD with the given files
 #[derive(Parser)]
-#[command(name = "cadcraft", version = cadcraft_engine::build_version(), after_help = crate::env::help())]
+#[command(name = "freehold-cad", version = cadcraft_engine::build_version(), after_help = crate::env::help())]
 pub(crate) struct LaunchArgs {
     /// Files to open. Put `--` before a name that starts with `-`
     pub(crate) files: Vec<PathBuf>,
@@ -43,7 +43,7 @@ pub(crate) fn parse(mut cmd: Command, args: impl IntoIterator<Item = OsString>) 
             !(options && a.to_str().is_some_and(|s| s.starts_with("-psn_")))
         })
         .collect();
-    let argv = std::iter::once(OsString::from("cadcraft")).chain(args.iter().cloned());
+    let argv = std::iter::once(OsString::from("freehold-cad")).chain(args.iter().cloned());
     let matches = cmd.try_get_matches_from_mut(argv).map_err(|e| name_env_vars(e, &cmd, &args))?;
     LaunchArgs::from_arg_matches(&matches)
 }
