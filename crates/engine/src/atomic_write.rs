@@ -148,7 +148,7 @@ fn create_temp(dir: &Path, permissions: Option<&Permissions>) -> io::Result<(Fil
     for _ in 0..MAX_TRIES {
         let seq = SEQ.fetch_add(1, Ordering::Relaxed);
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.subsec_nanos()).unwrap_or(0);
-        let tmp = dir.join(format!(".cadcraft-tmp-{pid}-{seq}-{nanos}"));
+        let tmp = dir.join(format!(".freehold-cad-tmp-{pid}-{seq}-{nanos}"));
         match create_exclusive(&tmp, permissions) {
             Ok(file) => return Ok((file, tmp)),
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
@@ -214,7 +214,7 @@ mod tests {
         assert_eq!(std::fs::read(&dest).unwrap(), b"new bytes");
         // No temporary files left behind.
         let leftovers: Vec<_> =
-            std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name()).filter(|n| n.to_string_lossy().starts_with(".cadcraft-tmp")).collect();
+            std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name()).filter(|n| n.to_string_lossy().starts_with(".freehold-cad-tmp")).collect();
         assert!(leftovers.is_empty(), "left temp files: {leftovers:?}");
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -239,7 +239,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let victim = dir.join("victim");
         std::fs::write(&victim, b"precious").unwrap();
-        let planted = dir.join(".cadcraft-tmp-plant");
+        let planted = dir.join(".freehold-cad-tmp-plant");
         symlink(&victim, &planted).unwrap();
         assert_eq!(create_exclusive(&planted, None).unwrap_err().kind(), io::ErrorKind::AlreadyExists);
         let dest = dir.join("drawing.dxf");

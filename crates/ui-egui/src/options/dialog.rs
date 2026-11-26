@@ -229,6 +229,17 @@ fn files(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
         ui.end_row();
         savefile_row(ui, changes);
         ui.end_row();
+        ui.label(crate::tl!("LISP"));
+        let mut lisp = cadcraft_engine::lisp::auto::allowed();
+        if ui
+            .checkbox(&mut lisp, crate::tl!("Run LISP by itself"))
+            .on_hover_text(crate::tl!("Startup LISP (acad.lsp and acaddoc.lsp in the support folder) and .lsp files you open are programs that run with your rights. While this is off they don't run by themselves: load a routine with APPLOAD. Scripts (.scr) never run on open."))
+            .changed()
+            && let Err(e) = cadcraft_engine::lisp::auto::choose(lisp)
+        {
+            log::warn!("the LISP setting holds until you quit, but wasn't saved: {e}");
+        }
+        ui.end_row();
     });
     hint(ui, crate::tl!("New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE)."));
     hint(ui, crate::tl!("A drawing opened from a file keeps that file's format."));
@@ -575,7 +586,7 @@ fn preferences(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>
 
 fn profiles(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
     ui.label(crate::tl!(
-        "CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts."
+        "Freehold CAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts."
     ));
     ui.add_space(8.0);
     ui.horizontal(|ui| {

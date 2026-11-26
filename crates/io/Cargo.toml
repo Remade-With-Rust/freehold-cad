@@ -1,6 +1,6 @@
 [package]
 name = "cadcraft-io"
-description = "CADCraft file formats: DXF read/write mapping, SVG, PNG and PDF export"
+description = "Freehold CAD file formats: DXF read/write mapping, SVG, PNG and PDF export"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -27,7 +27,7 @@ rusty_png = { workspace = true }
 rusty_jpeg = { workspace = true }
 
 [dev-dependencies]
-# Reads CADCraft's DWG output as written (tests only; the same version as cadcraft-dwg's).
+# Reads Freehold CAD's DWG output as written (tests only; the same version as cadcraft-dwg's).
 acadrust = "0.6.6"
 rusty_raster = { workspace = true }
 # The tests write PNG and JPEG fixtures with `image`'s encoders; the build reads them with the

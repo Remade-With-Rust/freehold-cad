@@ -480,7 +480,7 @@ pub fn list(s: &Session) -> Value {
         for (k, v) in &d.header.vars {
             if matches!(k.as_str(), "ANGBASE" | "SNAPUNIT" | "GRIDUNIT" | "CECOLOR") {
                 m.insert(k.clone(), get(s, k).unwrap_or(Value::Null));
-            } else if !k.starts_with("CADCRAFT_") {
+            } else if !k.starts_with("FREEHOLDCAD_") {
                 m.insert(k.clone(), serde_json::to_value(v).unwrap_or(Value::Null));
             }
         }

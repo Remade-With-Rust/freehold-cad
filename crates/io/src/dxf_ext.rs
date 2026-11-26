@@ -19,22 +19,22 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// Registered application name of CADCraft's extended data.
-pub(crate) const APP: &str = "CADCRAFT";
+pub(crate) const APP: &str = crate::freehold_names::APP;
 /// Named-object-dictionary key of the constraint XRECORD.
-pub(crate) const CONSTRAINTS_KEY: &str = "CADCRAFT_CONSTRAINTS";
+pub(crate) const CONSTRAINTS_KEY: &str = "FREEHOLDCAD_CONSTRAINTS";
 /// Named-object-dictionary key of the saved layer states XRECORD.
-pub(crate) const LAYER_STATES_KEY: &str = "CADCRAFT_LAYERSTATES";
+pub(crate) const LAYER_STATES_KEY: &str = "FREEHOLDCAD_LAYERSTATES";
 /// Named-object-dictionary key of the drawing's plot style tables XRECORD.
-pub(crate) const PLOT_STYLES_KEY: &str = "CADCRAFT_PLOTSTYLES";
+pub(crate) const PLOT_STYLES_KEY: &str = "FREEHOLDCAD_PLOTSTYLES";
 /// Named-object-dictionary key of the annotative scaling XRECORD.
-pub(crate) const ANNOTATION_KEY: &str = "CADCRAFT_ANNOTATION";
+pub(crate) const ANNOTATION_KEY: &str = "FREEHOLDCAD_ANNOTATION";
 /// Named-object-dictionary key of the plot style names dictionary (DXF Reference): its entries
 /// name `ACDBPLACEHOLDER` objects, and layers and objects point at them with group 390.
 pub(crate) const PLOT_STYLE_NAMES_KEY: &str = "ACAD_PLOTSTYLENAME";
 /// Named-object-dictionary key of the XRECORD holding the drawing's next entity handle (hex).
-pub(crate) const HANDSEED_KEY: &str = "CADCRAFT_HANDSEED";
+pub(crate) const HANDSEED_KEY: &str = "FREEHOLDCAD_HANDSEED";
 /// Named-object-dictionary key of the XRECORD holding the current multileader style.
-pub(crate) const MLEADER_STYLE_KEY: &str = "CADCRAFT_MLEADERSTYLE";
+pub(crate) const MLEADER_STYLE_KEY: &str = "FREEHOLDCAD_MLEADERSTYLE";
 /// Most plot style tables and plot style names read from a file.
 pub(crate) const MAX_PLOT_STYLE_TABLES: usize = 1000;
 pub(crate) const MAX_PLOT_STYLE_NAMES: usize = 100_000;

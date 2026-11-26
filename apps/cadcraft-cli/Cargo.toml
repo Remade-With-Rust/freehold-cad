@@ -1,6 +1,6 @@
 [package]
 name = "cadcraft-cli"
-description = "CADCraft command-line tool: info, convert, run scripts, export, commands, MCP server"
+description = "Freehold CAD command line: info, convert, run scripts, export, commands, MCP server"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,14 +11,14 @@ name = "cadcraft_cli"
 path = "src/lib.rs"
 
 [[bin]]
-name = "cadcraft-cli"
+name = "freehold-cad-cli"
 path = "src/main.rs"
 
 [lints]
 workspace = true
 
 [dependencies]
-rusty_alloc-api = { workspace = true }
+rusty_alloc-api = { workspace = true, features = ["secure"] }
 cadcraft-engine = { workspace = true }
 cadcraft-io = { workspace = true }
 cadcraft-mcp = { workspace = true }

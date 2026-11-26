@@ -95,13 +95,13 @@ fn top_level_requests() {
     run_cases(
         "top",
         &[
-            case("--help", &["--help"], 0, Line("cadcraft-cli: headless CADCraft"), Empty),
-            case("-h", &["-h"], 0, Line("cadcraft-cli: headless CADCraft"), Empty),
-            case("help", &["help"], 0, Line("cadcraft-cli: headless CADCraft"), Empty),
-            case("--version", &["--version"], 0, Starts("cadcraft-cli "), Empty),
-            case("-V", &["-V"], 0, Starts("cadcraft-cli "), Empty),
+            case("--help", &["--help"], 0, Line("freehold-cad-cli: headless Freehold CAD"), Empty),
+            case("-h", &["-h"], 0, Line("freehold-cad-cli: headless Freehold CAD"), Empty),
+            case("help", &["help"], 0, Line("freehold-cad-cli: headless Freehold CAD"), Empty),
+            case("--version", &["--version"], 0, Starts("freehold-cad-cli "), Empty),
+            case("-V", &["-V"], 0, Starts("freehold-cad-cli "), Empty),
             case("version is not a subcommand", &["version"], 2, Empty, Line("error: unrecognized subcommand 'version'")),
-            case("bare", &[], 2, Empty, Line("cadcraft-cli: headless CADCraft")),
+            case("bare", &[], 2, Empty, Line("freehold-cad-cli: headless Freehold CAD")),
             case("unknown subcommand", &["foo"], 2, Empty, Line("error: unrecognized subcommand 'foo'")),
             case("unknown top-level flag", &["--bogus"], 2, Empty, Line("error: unexpected argument '--bogus' found")),
             case("empty subcommand", &[""], 2, Empty, Line("error: unrecognized subcommand ''")),
@@ -786,11 +786,11 @@ fn bad_values() {
 /// binary, with a closed stdin.
 #[test]
 fn mcp_headless_with_a_closed_stdin() {
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_cadcraft-cli"))
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_freehold-cad-cli"))
         .arg("mcp")
         .stdin(std::process::Stdio::null())
         .output()
-        .expect("run cadcraft-cli");
+        .expect("run freehold-cad-cli");
     assert_eq!(out.status.code(), Some(0));
     assert!(out.stdout.is_empty() && out.stderr.is_empty());
 }

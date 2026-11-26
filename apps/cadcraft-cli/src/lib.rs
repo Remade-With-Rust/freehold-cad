@@ -131,7 +131,7 @@ mod tests {
     use cadcraft_engine::geom::{Bounds2, Vec2};
 
     fn scratch_dir(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("cadcraft-cli-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("freehold-cad-cli-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create scratch dir");
         dir
@@ -292,7 +292,7 @@ mod tests {
 
     #[test]
     fn run_export_honours_zoom() {
-        let dir = std::env::temp_dir().join(format!("cadcraft-cli-165-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("freehold-cad-cli-165-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = |n: &str| dir.join(n).to_string_lossy().to_string();
         let run_svg = |extra: &[&str], out: &str| -> String {
